@@ -8,6 +8,12 @@ The following unreleased changes have not yet been submitted to the Godot asset 
 
 ## Unreleased
 
+N/A
+
+---
+
+## [2.3.2] - 2026-09-25
+
 ### Changed
 
 - Renamed `sort_weighted_times` to `sort_weighted_times_action`
@@ -28,8 +34,6 @@ This category is for changes that are not relevant for the average user.
 - Doc comment placed according to the gdscript style guide.
 - Shuffled code, mainly to follow the gdscript style guide.
 - Removed formatter addon.
-
----
 
 ## [2.3.1] - 2026-08-24
 
