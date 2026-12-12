@@ -72,6 +72,7 @@ var rounded: bool = _DEFAULT_ROUNDED:
 ## rounding_type = Rounding.CEIL
 ## start_random(1.0, 2.0) # Always 2.0
 ## [/codeblock]
+@export
 var rounding_type: Rounding = _DEFAULT_ROUNDING_TYPE:
 	set = set_rounding_type
 
@@ -99,8 +100,14 @@ var clamped: bool = _DEFAULT_CLAMPED:
 ## step_size = 0.5
 ## start_random(1.0, 2.0) # Either 1.0, 1.5 or 2.0
 ## [/codeblock]
+@export
 var step_size: float = _DEFAULT_STEP_SIZE:
 	set = set_step_size
+
+#region Curved Timer
+@export_subgroup("Curved Timer")
+@export var curved_times: WeightedCurve
+#endregion Curved Timer
 #endregion Random Timer Variables
 
 #region Weighted Timer Variables
@@ -298,6 +305,51 @@ func start_random(min_time: float = -1.0, max_time: float = -1.0) -> float:
 	return random_time
 
 
+func start_curved(weighted_curve: WeightedCurve = null, min_time: float = -1.0, max_time: float = -1.0) -> float:
+	_prev_timer = start_curved
+
+	if not curved_times and not weighted_curve:
+		const FALLBACK_TIME: float = 1.0
+		if not curved_times:
+			push_warning(
+					"Called start_curved while curved_times property is null. \
+					Falling back to a %d second timer" % FALLBACK_TIME
+			)
+		super.start(FALLBACK_TIME)
+		timer_started.emit(FALLBACK_TIME)
+		return FALLBACK_TIME
+
+	if not weighted_curve:
+		weighted_curve = curved_times
+	if min_time == -1.0:
+		min_time = min_wait_time
+	if max_time == -1.0:
+		max_time = max_wait_time
+
+	if min_time < _MIN_TIME:
+		push_warning("min_time (%.3f) is smaller than %.3f" % [min_time, _MIN_TIME])
+		min_time = _MIN_TIME
+	if max_time < _MIN_TIME:
+		push_warning("max_time (%.3f) is smaller than %.3f" % [max_time, _MIN_TIME])
+		max_time = _MIN_TIME
+
+	if min_time > max_time:
+		push_warning(
+				"min_time (%.3f) should not be larger than max_time (%.3f)" % [min_time, max_time]
+		)
+		max_time = min_time
+
+	var curved_time := _get_curved_time(weighted_curve, min_time, max_time)
+	if rounded:
+		curved_time = _round_time(curved_time, min_time, max_time)
+
+	_prev_min_wait_time = min_time
+	_prev_max_wait_time = max_time
+	super.start(curved_time)
+	timer_started.emit(curved_time)
+	return curved_time
+
+
 ## Starts the timer using a random weighted duration.[br]
 ## If [param times] and [param weights] are omitted, then [member weighted_times] will be used.[br]
 ## If [param times] and [param weights] differ in size, then the larger will be resized to the
@@ -317,7 +369,7 @@ func start_weighted(times: PackedFloat32Array = [], weights: PackedFloat32Array 
 			and (times.is_empty() or weights.is_empty())
 	):
 		const FALLBACK_TIME: float = 1.0
-		if weighted_times == null or time_weights.is_empty():
+		if not weighted_times or time_weights.is_empty():
 			push_warning(
 					"Called start_weighted while weighted_times property is null or empty. \
 					Falling back to a %d second timer" % FALLBACK_TIME
@@ -429,6 +481,15 @@ func _get_weighted_time(times: PackedFloat32Array, weights: PackedFloat32Array) 
 	if static_randomization:
 		return times[_rng_static.rand_weighted(weights)]
 	return times[_rng.rand_weighted(weights)]
+
+
+func _get_curved_time(weighted_curve: WeightedCurve, min_time: float, max_time: float) -> float:
+	var pick: float
+	if static_randomization:
+		pick = curved_times.pick(_rng_static)
+		return lerpf(min_time, max_time, pick)
+	pick = curved_times.pick(_rng)
+	return lerpf(min_time, max_time, pick)
 
 
 func _round_time(time: float, min_time: float, max_time: float) -> float:
