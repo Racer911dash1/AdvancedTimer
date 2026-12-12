@@ -24,9 +24,7 @@ const _DEFAULT_MIN_WAIT_TIME: float = 1.0
 const _DEFAULT_MAX_WAIT_TIME: float = 1.0
 const _DEFAULT_STATIC_RANDOMIZATION: bool = false
 const _DEFAULT_ROUNDED: bool = false
-# For some reason it shows up in the Documentation if set to Rounding.ROUND
-# TODO: Change typing to Rounding when Documentation is fixed.
-const _DEFAULT_ROUNDING_TYPE: int = 1
+const _DEFAULT_ROUNDING_TYPE: Rounding = Rounding.ROUND
 const _DEFAULT_STEP_SIZE: float = 1.0
 const _DEFAULT_CLAMPED: bool = false
 const _DEFAULT_SEEDED: bool = false
