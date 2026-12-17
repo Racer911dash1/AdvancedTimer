@@ -30,6 +30,7 @@ const _DEFAULT_CLAMPED: bool = false
 const _DEFAULT_SEEDED: bool = false
 const _DEFAULT_SEED: Variant = null
 const _DEFAULT_WEIGHTED_TIMES: WeightedTimeTable = null
+const _DEFAULT_CURVED_TIMES: WeightedCurve = null
 
 #region Random Timer Variables
 @export_group("Random Timer")
@@ -106,7 +107,8 @@ var step_size: float = _DEFAULT_STEP_SIZE:
 
 #region Curved Timer
 @export_subgroup("Curved Timer")
-@export var curved_times: WeightedCurve
+@export var curved_times: WeightedCurve = _DEFAULT_CURVED_TIMES:
+	set = set_curved_times
 #endregion Curved Timer
 #endregion Random Timer Variables
 
@@ -445,6 +447,13 @@ func set_step_size(new_step_size: float) -> void:
 				"'step_size' is changed, but 'rounded' is false, \
 				meaning step_size has no effect."
 			)
+
+
+func set_curved_times(new_curved_times: WeightedCurve) -> void:
+	if new_curved_times == curved_times:
+		return
+	curved_times = new_curved_times
+	notify_property_list_changed()
 
 
 func set_weighted_times(new_weighted_times: WeightedTimeTable) -> void:
