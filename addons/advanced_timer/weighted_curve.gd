@@ -1,7 +1,13 @@
 @tool
 class_name WeightedCurve
 extends Curve
-## A weighted unit curve, intended to be used with [method AdvancedTimer.start_curved].[br]
+## A unit curve restricted to the 0.0 and 1.0 range, used as a
+## probability distribution for [method AdvancedTimer.start_curved].
+##
+## The height of the curve at a given domain indicates the likelyhood for it
+## to be picked.
+## The result is a fraction of the distance between
+## [member AdvancedTimer.min_wait_time] and [member AdvancedTimer.max_wait_time]
 
 var _weights: PackedFloat32Array
 
