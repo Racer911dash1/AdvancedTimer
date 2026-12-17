@@ -486,9 +486,9 @@ func _get_weighted_time(times: PackedFloat32Array, weights: PackedFloat32Array) 
 func _get_curved_time(weighted_curve: WeightedCurve, min_time: float, max_time: float) -> float:
 	var pick: float
 	if static_randomization:
-		pick = curved_times.pick(_rng_static)
+		pick = weighted_curve._pick(_rng_static)
 		return lerpf(min_time, max_time, pick)
-	pick = curved_times.pick(_rng)
+	pick = weighted_curve._pick(_rng)
 	return lerpf(min_time, max_time, pick)
 
 
