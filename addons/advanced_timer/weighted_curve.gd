@@ -7,7 +7,9 @@ extends Curve
 ## The height of the curve at a given domain indicates the likelyhood for it
 ## to be picked.
 ## The result is a fraction of the distance between
-## [member AdvancedTimer.min_wait_time] and [member AdvancedTimer.max_wait_time]
+## [member AdvancedTimer.min_wait_time] and [member AdvancedTimer.max_wait_time].
+##
+## [note]This class only requires you to give the curve a shape and assign it to the timer[/note]
 
 var _weights: PackedFloat32Array
 
