@@ -107,6 +107,15 @@ var step_size: float = _DEFAULT_STEP_SIZE:
 
 #region Curved Timer
 @export_subgroup("Curved Timer")
+## The [WeightedCurve] used by [method start_curved] when no argument is passed to it.
+## [codeblock]
+## # Imagine the shape of a normal distribution curve
+## curved_times = WeightedCurve.new()
+## curve.add_point(Vector2(0.0, 0.0))
+## curve.add_point(Vector2(0.5, 1.0))
+## curve.add_point(Vector2(1.0, 0.0))
+## start_curved(curved_times, 1.0, 2.0) # Most likely 1.5 seconds
+## [/codeblock]
 @export var curved_times: WeightedCurve = _DEFAULT_CURVED_TIMES:
 	set = set_curved_times
 #endregion Curved Timer
@@ -176,6 +185,7 @@ var _prev_min_wait_time: float
 var _prev_max_wait_time: float
 var _prev_times: PackedFloat32Array
 var _prev_weights: PackedFloat32Array
+var _prev_curve: WeightedCurve
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -306,7 +316,14 @@ func start_random(min_time: float = -1.0, max_time: float = -1.0) -> float:
 	timer_started.emit(random_time)
 	return random_time
 
-
+## Starts the timer between [param min_time] and [param max_time] with probability
+## distribution applied.
+##
+## Unlike [method start_random], the probability outcome of the random time depends
+## on the curve of [param weighted_curve] ([member curved_times] if no argument is given).
+##
+## [warning]Starts a Fallback timer of [code]1[/code] second if [param weighted_curve] and
+## [member curved_times] are [code]null[/code].[/warning]
 func start_curved(weighted_curve: WeightedCurve = null, min_time: float = -1.0, max_time: float = -1.0) -> float:
 	_prev_timer = start_curved
 
@@ -535,11 +552,15 @@ func _set_rng_seed(seed: Variant) -> void:
 
 
 func _on_timeout() -> void:
-	if not one_shot:
-		if _prev_timer == start_random:
+	if one_shot:
+		return
+	match _prev_timer:
+		start_random:
 			start_random(_prev_min_wait_time, _prev_max_wait_time)
-		if _prev_timer == start_weighted:
+		start_weighted:
 			start_weighted(_prev_times, _prev_weights)
+		start_curved:
+			start_curved(_prev_curve, _prev_min_wait_time, _prev_max_wait_time)
 
 
 func _snappedf_floor(value: float, step: float) -> float:
