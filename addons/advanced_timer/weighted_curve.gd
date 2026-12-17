@@ -1,6 +1,7 @@
 @tool
 class_name WeightedCurve
 extends Curve
+## A weighted unit curve, intended to be used with [method AdvancedTimer.start_curved].[br]
 
 var _weights: PackedFloat32Array
 
