@@ -19,6 +19,7 @@ enum Rounding {
 	CEIL,
 }
 
+const _FALLBACK_TIME: float = 1.0
 const _MIN_TIME: float = 0.001
 const _DEFAULT_MIN_WAIT_TIME: float = 1.0
 const _DEFAULT_MAX_WAIT_TIME: float = 1.0
@@ -286,32 +287,16 @@ func start(time_sec: float = -1.0) -> void:
 ## The duration of the timer, somewhere between [param min_time] and [param max_time].[br]
 func start_random(min_time: float = -1.0, max_time: float = -1.0) -> float:
 	_prev_timer = start_random
+	_prev_min_wait_time = min_time
+	_prev_max_wait_time = max_time
 
-	if min_time == -1.0:
-		min_time = min_wait_time
-	if max_time == -1.0:
-		max_time = max_wait_time
-
-	if min_time < _MIN_TIME:
-		push_warning("min_time (%.3f) is smaller than %.3f" % [min_time, _MIN_TIME])
-		min_time = _MIN_TIME
-	if max_time < _MIN_TIME:
-		push_warning("max_time (%.3f) is smaller than %.3f" % [max_time, _MIN_TIME])
-		max_time = _MIN_TIME
-
-	if min_time > max_time:
-		push_warning(
-				"min_time (%.3f) should not be larger than max_time (%.3f)" % [min_time, max_time]
-		)
-		max_time = min_time
-
+	var time_range := _resolve_time_range(min_time, max_time)
+	min_time = time_range[0]
+	max_time = time_range[1]
 	var random_time: float = _get_random_time(min_time, max_time)
-
 	if rounded:
 		random_time = _round_time(random_time, min_time, max_time)
 
-	_prev_min_wait_time = min_time
-	_prev_max_wait_time = max_time
 	super.start(random_time)
 	timer_started.emit(random_time)
 	return random_time
@@ -326,44 +311,28 @@ func start_random(min_time: float = -1.0, max_time: float = -1.0) -> float:
 ## [member curved_times] are [code]null[/code].[/warning]
 func start_curved(weighted_curve: WeightedCurve = null, min_time: float = -1.0, max_time: float = -1.0) -> float:
 	_prev_timer = start_curved
+	_prev_min_wait_time = min_time
+	_prev_max_wait_time = max_time
+	_prev_curve = weighted_curve
 
-	if not curved_times and not weighted_curve:
-		const FALLBACK_TIME: float = 1.0
+	var curved_time: float
+	if curved_times or weighted_curve:
+		if not weighted_curve:
+			weighted_curve = curved_times
+		var time_range := _resolve_time_range(min_time, max_time)
+		min_time = time_range[0]
+		max_time = time_range[1]
+		curved_time = _get_curved_time(weighted_curve, min_time, max_time)
+		if rounded:
+			curved_time = _round_time(curved_time, min_time, max_time)
+	else:
 		if not curved_times:
 			push_warning(
 					"Called start_curved while curved_times property is null. \
-					Falling back to a %d second timer" % FALLBACK_TIME
+					Falling back to a %d second timer" % _FALLBACK_TIME
 			)
-		super.start(FALLBACK_TIME)
-		timer_started.emit(FALLBACK_TIME)
-		return FALLBACK_TIME
+		curved_time = _FALLBACK_TIME
 
-	if not weighted_curve:
-		weighted_curve = curved_times
-	if min_time == -1.0:
-		min_time = min_wait_time
-	if max_time == -1.0:
-		max_time = max_wait_time
-
-	if min_time < _MIN_TIME:
-		push_warning("min_time (%.3f) is smaller than %.3f" % [min_time, _MIN_TIME])
-		min_time = _MIN_TIME
-	if max_time < _MIN_TIME:
-		push_warning("max_time (%.3f) is smaller than %.3f" % [max_time, _MIN_TIME])
-		max_time = _MIN_TIME
-
-	if min_time > max_time:
-		push_warning(
-				"min_time (%.3f) should not be larger than max_time (%.3f)" % [min_time, max_time]
-		)
-		max_time = min_time
-
-	var curved_time := _get_curved_time(weighted_curve, min_time, max_time)
-	if rounded:
-		curved_time = _round_time(curved_time, min_time, max_time)
-
-	_prev_min_wait_time = min_time
-	_prev_max_wait_time = max_time
 	super.start(curved_time)
 	timer_started.emit(curved_time)
 	return curved_time
@@ -382,36 +351,24 @@ func start_curved(weighted_curve: WeightedCurve = null, min_time: float = -1.0, 
 ## a fallback time of [code]1.0[/code] second gets started.
 func start_weighted(times: PackedFloat32Array = [], weights: PackedFloat32Array = []) -> float:
 	_prev_timer = start_weighted
+	_prev_times = times
+	_prev_weights = weights
 
+	var weighted_time: float
 	if (
-			(not weighted_times or time_weights.is_empty())
-			and (times.is_empty() or weights.is_empty())
+			(weighted_times and not time_weights.is_empty())
+			or not (times.is_empty() and weights.is_empty())
 	):
-		const FALLBACK_TIME: float = 1.0
+		_resolve_time_weights(times, weights)
+		weighted_time = _get_weighted_time(times, weights)
+	else:
 		if not weighted_times or time_weights.is_empty():
 			push_warning(
 					"Called start_weighted while weighted_times property is null or empty. \
-					Falling back to a %d second timer" % FALLBACK_TIME
+					Falling back to a %d second timer" % _FALLBACK_TIME
 			)
-		super.start(FALLBACK_TIME)
-		timer_started.emit(FALLBACK_TIME)
-		return FALLBACK_TIME
+		weighted_time = _FALLBACK_TIME
 
-	if times.is_empty():
-		times = weighted_times.get_times()
-	if weights.is_empty():
-		weights = weighted_times.get_weights()
-
-	if times.size() > weights.size():
-		push_warning("times is larger than weights, resizing it to match weights")
-		times.resize(weights.size())
-	if times.size() < weights.size():
-		push_warning("weights is larger than times, resizing it to match times")
-		weights.resize(times.size())
-
-	_prev_times = times
-	_prev_weights = weights
-	var weighted_time = _get_weighted_time(times, weights)
 	super.start(weighted_time)
 	timer_started.emit(weighted_time)
 	return weighted_time
@@ -495,6 +452,42 @@ func set_seed(new_seed: Variant) -> void:
 	seed = new_seed
 	_set_rng_seed(seed)
 #endregion Setters and Getters
+
+
+func _resolve_time_range(min_time: float, max_time: float) -> PackedFloat64Array:
+	if min_time == -1.0:
+		min_time = min_wait_time
+	if max_time == -1.0:
+		max_time = max_wait_time
+
+	if min_time < _MIN_TIME:
+		push_warning("min_time (%.3f) is smaller than %.3f" % [min_time, _MIN_TIME])
+		min_time = _MIN_TIME
+	if max_time < _MIN_TIME:
+		push_warning("max_time (%.3f) is smaller than %.3f" % [max_time, _MIN_TIME])
+		max_time = _MIN_TIME
+
+	if min_time > max_time:
+		push_warning(
+				"min_time (%.3f) should not be larger than max_time (%.3f)" % [min_time, max_time]
+		)
+		max_time = min_time
+
+	return [min_time, max_time]
+
+
+func _resolve_time_weights(times: PackedFloat32Array, weights: PackedFloat32Array) -> void:
+	if times.is_empty():
+		times.append_array(weighted_times.get_times())
+	if weights.is_empty():
+		weights.append_array(weighted_times.get_weights())
+
+	if times.size() > weights.size():
+		push_warning("times is larger than weights, resizing it to match weights")
+		times.resize(weights.size())
+	elif times.size() < weights.size():
+		push_warning("weights is larger than times, resizing it to match times")
+		weights.resize(times.size())
 
 
 func _get_random_time(min_time: float, max_time: float) -> float:
