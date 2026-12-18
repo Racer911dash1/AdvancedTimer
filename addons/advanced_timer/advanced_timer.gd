@@ -230,7 +230,7 @@ func _validate_property(property: Dictionary) -> void:
 
 	if property.name == "sort_weighted_times_action":
 		property.type = TYPE_CALLABLE
-		property.usage = PROPERTY_USAGE_STORAGE
+		property.usage = PROPERTY_USAGE_NONE
 		if weighted_times:
 			property.usage |= PROPERTY_USAGE_EDITOR
 
