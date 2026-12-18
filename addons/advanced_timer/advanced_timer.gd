@@ -19,6 +19,15 @@ enum Rounding {
 	CEIL,
 }
 
+enum StartFunction {
+	## start_random()
+	RANDOM,
+	## start_curved()
+	CURVED,
+	## start_weighted()
+	WEIGHTED,
+}
+
 const _FALLBACK_TIME: float = 1.0
 const _MIN_TIME: float = 0.001
 const _DEFAULT_MIN_WAIT_TIME: float = 1.0
@@ -32,6 +41,10 @@ const _DEFAULT_SEEDED: bool = false
 const _DEFAULT_SEED: Variant = null
 const _DEFAULT_WEIGHTED_TIMES: WeightedTimeTable = null
 const _DEFAULT_CURVED_TIMES: WeightedCurve = null
+const _DEFAULT_START_FUNCTION: StartFunction = StartFunction.RANDOM
+
+## If [member Timer.autostart] is [code]true[/code], calls the following function
+@export var autostart_function: StartFunction = _DEFAULT_START_FUNCTION
 
 #region Random Timer Variables
 @export_group("Random Timer")
@@ -175,7 +188,7 @@ var time_weights: Dictionary[float, float]:
 
 ## The seed that is set for [RandomNumberGenerator] to randomize the timer.[br]
 ## If [code]null[/code], disables seeded time generation by randomizing its seed.
-var seed: Variant = _DEFAULT_SEED:
+@export var seed: Variant = _DEFAULT_SEED:
 	set = set_seed
 #endregion Timer Modifiers
 
@@ -196,7 +209,13 @@ func _ready() -> void:
 	if not seed == null:
 		_set_rng_seed(seed)
 	if autostart:
-		start_random()
+		match autostart_function:
+			StartFunction.RANDOM:
+				start_random()
+			StartFunction.CURVED:
+				start_curved()
+			StartFunction.WEIGHTED:
+				start_weighted()
 
 #region Variable Properties
 func _validate_property(property: Dictionary) -> void:
