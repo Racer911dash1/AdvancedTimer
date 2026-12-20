@@ -29,6 +29,7 @@ const _FALLBACK_TIME: float = 1.0
 
 ## If [code]true[/code], the random number generator is [b]static[/b] and shared
 ## between all [STStochasticTimer] instances.
+##
 ## [note]Setting it reseeds the shared generator with this timer's [member seed],
 ## which affects every timer that uses it.[/note]
 @export var static_generator: bool = _DEFAULT_STATIC_RANDOMIZATION:
