@@ -1,15 +1,18 @@
 @tool
-class_name WeightedCurve
+class_name STWeightedCurve
 extends Curve
 ## A unit curve restricted to the 0.0 and 1.0 range, used as a
-## probability distribution for [method AdvancedTimer.start_curved].
+## probability distribution for [method STSTStochasticTimer.start_curved].
 ##
-## The height of the curve at a given domain indicates the likelyhood for it
-## to be picked.
+## The left edge of the curve maps to the minimum time and the right edge to the maximum.
+## Peaks produce common times and dips produce rare ones.
+##
 ## The result is a fraction of the distance between
-## [member AdvancedTimer.min_wait_time] and [member AdvancedTimer.max_wait_time].
+## [member STStochasticTimer.min_wait_time] and [member STStochasticTimer.max_wait_time].
 ##
 ## [note]This class only requires you to give the curve a shape and assign it to the timer[/note]
+
+const _FALLBACK_TIME: float = 1.0
 
 var _weights: PackedFloat32Array
 
@@ -23,14 +26,20 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage = PROPERTY_USAGE_NONE
 
 
-func _pick(rng: RandomNumberGenerator) -> float:
+## Returns a random position between [code]0.0[/code] and [code]1.0[/code],
+## where the height of the curve at a position decides its likelyhood.
+func pick(rng: RandomNumberGenerator) -> float:
+	if not rng:
+		push_error("rng is null when it shouldn't be. Returning a fallback time of ",
+				_FALLBACK_TIME, " seconds.")
+		return _FALLBACK_TIME
 	if not _weights.size() == bake_resolution:
 		_update_weights()
 
 	var index := rng.rand_weighted(_weights)
 	if index == -1:
 		push_error("_weights is either empty, or there are negative values in it.")
-		return 1.0 # Fallback
+		return _FALLBACK_TIME
 	return (index + rng.randf()) / bake_resolution
 
 
