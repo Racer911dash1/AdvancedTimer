@@ -47,8 +47,8 @@ func get_times() -> PackedFloat64Array:
 
 
 ## Returns all values of [member time_weights].
-func get_weights() -> PackedFloat64Array:
-	return PackedFloat64Array(time_weights.values())
+func get_weights() -> PackedFloat32Array:
+	return PackedFloat32Array(time_weights.values())
 
 
 func set_time_weights(new_time_weights: Dictionary[float, float]) -> void:
