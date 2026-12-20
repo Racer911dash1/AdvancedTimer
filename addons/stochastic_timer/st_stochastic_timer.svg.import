@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3vp3ps8wiute"
-path="res://.godot/imported/advanced_timer.svg-3ac60b70cff370def041f60a9bfa4bb8.ctex"
+path="res://.godot/imported/st_stochastic_timer.svg-249f03b5393ad211e85cd1a8f346d640.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/advanced_timer/advanced_timer.svg"
-dest_files=["res://.godot/imported/advanced_timer.svg-3ac60b70cff370def041f60a9bfa4bb8.ctex"]
+source_file="res://addons/stochastic_timer/st_stochastic_timer.svg"
+dest_files=["res://.godot/imported/st_stochastic_timer.svg-249f03b5393ad211e85cd1a8f346d640.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
